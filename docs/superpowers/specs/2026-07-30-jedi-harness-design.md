@@ -12,9 +12,13 @@ in `learn-harness-engineering` lectures L03, L05, L08.
 ## 1. Problem
 
 Three of my repos each grew a harness independently. Each is strong in whichever subsystem
-I happened to be obsessing over when I built it, and empty in the rest:
+I happened to be obsessing over when I built it, and empty in the rest.
 
-| Subsystem    | Repo A               | Repo B               | Repo C                 |
+The three are private, so they appear here as **Repo A**, **Repo B**, and **Repo C**. Their
+identities do not matter; the failure modes are the point, and they are ordinary enough that
+you have probably shipped at least one of them yourself.
+
+| Subsystem    | Repo A                 | Repo B                  | Repo C                     |
 | ------------ | ---------------------- | ----------------------- | -------------------------- |
 | Instructions | strong                 | most compact            | badly drifted              |
 | State        | prose, drifted         | none                    | strongest (TASKS.md)       |
@@ -388,10 +392,10 @@ built-ins — no npm dependencies, no plugin-relative imports.
 copy of the script into each project was rejected: copies do not receive fixes, which is the
 exact failure mode this harness exists to prevent.
 
-Two audit findings are designed out here: **`verify` must cover every workspace** (Repo A
-omits `that workspace`, where all recent work happened), and **CI must mirror the Makefile
-one-for-one** (Repo A has no that workspace job; Repo B has no CI at all while
-auto-merging to main).
+Two audit findings are designed out here: **`verify` must cover every workspace** (in Repo A
+the aggregate target silently omits one workspace — the one where all recent work happened),
+and **CI must mirror the local verification target one-for-one** (Repo A's CI has no job for
+that same workspace; Repo B has no CI at all while merging automatically).
 
 ## 8. Branch strategy — the squadron
 
