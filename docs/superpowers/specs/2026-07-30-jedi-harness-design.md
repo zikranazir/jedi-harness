@@ -232,6 +232,7 @@ L08's triple (behavior, verification, state), plus `deps`/`blocks` and per-featu
       "deps": ["F-009"],
       "blocks": ["F-015"],
       "guardrails": ["DO NOT add a new table — reuse outbox.attempts"],
+      "paths": ["src/outbox.py", "tests/test_outbox_delivery.py"],
       "verification": ["uv run pytest tests/test_outbox_delivery.py -q"],
       "status": "not_started",
       "evidence": null
@@ -241,6 +242,11 @@ L08's triple (behavior, verification, state), plus `deps`/`blocks` and per-featu
 ```
 
 Status values: `not_started` | `active` | `blocked` | `passing`.
+
+`paths[]` lists the files this feature's behavior depends on. It is what makes staleness
+detection deterministic: a `passing` feature goes `STALE` when a file under `paths` changed
+after `evidence.sha`. This is Repo B's `[R4]` invariant (SHA diff ∩ references) applied to
+the harness itself. Without it, staleness could only be all-or-nothing on every commit.
 
 `evidence` is written only by the gate:
 
