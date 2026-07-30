@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import process from "node:process";
+import { loadHolocron } from "./lib/holocron.mjs";
+import { loadArchives } from "./lib/archives.mjs";
+import { checkIntegrity } from "./lib/check.mjs";
 
 const USAGE = `usage: force <command>
 
@@ -15,6 +18,21 @@ export const COMMANDS = {};
 export function repoRoot() {
   return process.env.FORCE_ROOT ?? process.cwd();
 }
+
+COMMANDS.check = () => {
+  const root = repoRoot();
+  const config = loadHolocron(root);
+  const errors = checkIntegrity(root, loadArchives(root, config.state));
+  if (errors.length === 0) {
+    process.stdout.write("archives ok\n");
+    return 0;
+  }
+  process.stderr.write(errors.map((e) => `  ${e}`).join("\n") + "\n");
+  process.stderr.write(
+    `\n${errors.length} integrity violation(s). Status is granted by \`force verify <id>\`, never by hand.\n`,
+  );
+  return 1;
+};
 
 function main(argv) {
   const [name, ...rest] = argv;
