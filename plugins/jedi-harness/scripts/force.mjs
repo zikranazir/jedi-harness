@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import process from "node:process";
 import { loadHolocron } from "./lib/holocron.mjs";
-import { loadArchives } from "./lib/archives.mjs";
+import { loadArchives, saveArchives, findFeature } from "./lib/archives.mjs";
 import { checkIntegrity } from "./lib/check.mjs";
+import { runVerification, grantPassing } from "./lib/verify.mjs";
 
 const USAGE = `usage: force <command>
 
@@ -32,6 +33,37 @@ COMMANDS.check = () => {
     `\n${errors.length} integrity violation(s). Status is granted by \`force verify <id>\`, never by hand.\n`,
   );
   return 1;
+};
+
+COMMANDS.verify = ([id]) => {
+  if (!id) {
+    process.stderr.write("usage: force verify <feature-id>\n");
+    return 1;
+  }
+  const root = repoRoot();
+  const config = loadHolocron(root);
+  const archives = loadArchives(root, config.state);
+  const feature = findFeature(archives, id);
+  if (!feature) {
+    process.stderr.write(`no feature with id ${id}\n`);
+    return 1;
+  }
+
+  const result = runVerification(root, feature.verification);
+  if (!result.ok) {
+    feature.notes =
+      `${result.command} exited ${result.exit_code}\n${result.tail}`.trim();
+    saveArchives(root, archives, config.state);
+    process.stderr.write(
+      `${id}: verification failed (exit ${result.exit_code}); status unchanged\n${result.tail}\n`,
+    );
+    return 1;
+  }
+
+  grantPassing(root, feature, result);
+  saveArchives(root, archives, config.state);
+  process.stdout.write(`${id}: passing at ${feature.evidence.sha}\n`);
+  return 0;
 };
 
 function main(argv) {
