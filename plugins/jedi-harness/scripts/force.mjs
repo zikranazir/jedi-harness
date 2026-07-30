@@ -4,6 +4,7 @@ import { loadHolocron } from "./lib/holocron.mjs";
 import { loadArchives, saveArchives, findFeature } from "./lib/archives.mjs";
 import { checkIntegrity } from "./lib/check.mjs";
 import { runVerification, grantPassing } from "./lib/verify.mjs";
+import { pickNext } from "./lib/status.mjs";
 
 const USAGE = `usage: force <command>
 
@@ -63,6 +64,17 @@ COMMANDS.verify = ([id]) => {
   grantPassing(root, feature, result);
   saveArchives(root, archives, config.state);
   process.stdout.write(`${id}: passing at ${feature.evidence.sha}\n`);
+  return 0;
+};
+
+COMMANDS.next = () => {
+  const root = repoRoot();
+  const config = loadHolocron(root);
+  const archives = loadArchives(root, config.state);
+  const id = pickNext(archives.features ?? []);
+  process.stdout.write(
+    id ? `${id}\n` : "no eligible feature (all passing or blocked by deps)\n",
+  );
   return 0;
 };
 
