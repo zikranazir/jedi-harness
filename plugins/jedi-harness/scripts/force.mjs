@@ -4,7 +4,7 @@ import { loadHolocron } from "./lib/holocron.mjs";
 import { loadArchives, saveArchives, findFeature } from "./lib/archives.mjs";
 import { checkIntegrity } from "./lib/check.mjs";
 import { runVerification, grantPassing } from "./lib/verify.mjs";
-import { pickNext } from "./lib/status.mjs";
+import { pickNext, deriveStatus, formatStatus } from "./lib/status.mjs";
 
 const USAGE = `usage: force <command>
 
@@ -75,6 +75,16 @@ COMMANDS.next = () => {
   process.stdout.write(
     id ? `${id}\n` : "no eligible feature (all passing or blocked by deps)\n",
   );
+  return 0;
+};
+
+COMMANDS.status = () => {
+  const root = repoRoot();
+  const config = loadHolocron(root);
+  const archives = loadArchives(root, config.state);
+  const state = deriveStatus(root, archives);
+  const errors = checkIntegrity(root, archives);
+  process.stdout.write(formatStatus(state, errors));
   return 0;
 };
 
